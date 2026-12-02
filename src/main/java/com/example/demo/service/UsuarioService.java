@@ -1,4 +1,8 @@
-package com.example.demo;
+package com.example.demo.service;
+
+import com.example.demo.entity.Usuario;
+import com.example.demo.repository.UsuarioRepository;
+import com.example.demo.validator.UserValidator;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +28,9 @@ public class UsuarioService {
 
     // Crear un nuevo usuario
     public Usuario save(Usuario usuario) {
+        if (!UserValidator.validateName(usuario.getNombre()) || !UserValidator.validateEmail(usuario.getEmail())) {
+            throw new IllegalArgumentException("Datos de usuario invalidos");
+        }
         return usuarioRepository.save(usuario);
     }
 

@@ -1,5 +1,11 @@
 Se ejecuta el Spring Boot de esta manera:
 ./mvnw spring-boot:run
+o mvn spring-boot:run
+
+si no abre usar:
+$env:SERVER_PORT="8081"
+mvn spring-boot:run
+$
 
 Abrir Swagger en el navegador:
 http://localhost:8080/swagger-ui.html

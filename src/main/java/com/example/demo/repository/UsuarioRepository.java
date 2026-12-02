@@ -1,4 +1,6 @@
-package com.example.demo;
+package com.example.demo.repository;
+
+import com.example.demo.entity.Usuario;
 
 import java.text.Normalizer;
 import java.util.ArrayList;

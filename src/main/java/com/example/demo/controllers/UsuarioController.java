@@ -1,4 +1,7 @@
-package com.example.demo;
+package com.example.demo.controllers;
+
+import com.example.demo.entity.Usuario;
+import com.example.demo.service.UsuarioService;
 
 import java.util.List;
 import java.util.Map;
@@ -62,8 +65,12 @@ public class UsuarioController {
     // Crear un nuevo usuario
     @PostMapping
     public ResponseEntity<Usuario> createUsuario(@RequestBody Usuario usuario) {
-        Usuario newUsuario = usuarioService.save(usuario);
-        return new ResponseEntity<>(newUsuario, HttpStatus.CREATED);
+        try {
+            Usuario newUsuario = usuarioService.save(usuario);
+            return new ResponseEntity<>(newUsuario, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
     }
 
     // Actualizar un usuario existente (reemplazo completo)

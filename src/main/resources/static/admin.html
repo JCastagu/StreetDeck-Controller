@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreetDeck · Panel Administrador</title>
+  <meta name="description" content="Panel de administración StreetDeck: productos, inventario, noticias, moderación de spots y control de pedidos y taller.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Guardia de sesión + rol: sin sesión -> index.html; no admin -> catalogo.html -->
+  <script>
+    (function () {
+      function user() {
+        try {
+          var raw = sessionStorage.getItem('streetdeck_user') || localStorage.getItem('streetdeck_user');
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+      var u = user();
+      if (!u) { window.location.replace('index.html'); }
+      else if (String(u.rol || '').toLowerCase() !== 'admin') { window.location.replace('catalogo.html'); }
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ===================== MARQUEE ===================== -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track" data-marquee></div>
+  </div>
+
+  <div class="admin-shell">
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="admin-side">
+      <a class="brand" href="index.html">
+        <span class="brand__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h18M6 17l-2-4h16l-2 4"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>
+        </span>
+        <span>StreetDeck<small>Admin panel</small></span>
+      </a>
+
+      <nav class="admin-nav" id="adminNav" aria-label="Panel de administración">
+        <a class="admin-nav__link is-active" data-admin-panel="dashboard" href="#dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Resumen
+        </a>
+        <a class="admin-nav__link" data-admin-panel="productos" href="#productos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+          Productos e Inventario
+        </a>
+        <a class="admin-nav__link" data-admin-panel="contenido" href="#contenido">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+          Noticias y Drops
+        </a>
+        <a class="admin-nav__link" data-admin-panel="moderacion" href="#moderacion">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+          Moderación Spots
+          <span class="badge badge-warn" id="modBadge">2</span>
+        </a>
+        <a class="admin-nav__link" data-admin-panel="pedidos" href="#pedidos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>
+          Pedidos y Taller
+        </a>
+        <a class="admin-nav__link" data-admin-panel="usuarios" href="#usuarios">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M16 4.5a3 3 0 0 1 0 6M18 20v-1a4 4 0 0 0-2-3.4"/></svg>
+          Usuarios
+        </a>
+      </nav>
+
+      <button class="btn btn-ghost btn-sm btn-block" id="logoutBtn" type="button" style="margin-bottom:8px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        Cerrar sesión
+      </button>
+      <a class="btn btn-ghost btn-sm btn-block" href="catalogo.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Ir a la tienda
+      </a>
+    </aside>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="admin-main">
+
+      <!-- ---------- Panel: Dashboard ---------- -->
+      <div class="admin-panel is-active" data-panel="dashboard">
+        <div class="admin-topbar">
+          <div>
+            <span class="eyebrow">Panel administrador</span>
+            <h1>Resumen de StreetDeck</h1>
+          </div>
+          <span class="badge badge-accent" id="adminUser">Admin</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><span>Productos</span><b id="statProductos">0</b><small>referencias activas</small></div>
+          <div class="stat-card"><span>Sin stock</span><b id="statAgotados">0</b><small>requieren reposición</small></div>
+          <div class="stat-card"><span>Pedidos</span><b id="statPedidos">0</b><small>totales registrados</small></div>
+          <div class="stat-card"><span>Ventas</span><b id="statVentas" class="mono" style="font-size:24px">$0</b><small>en pedidos</small></div>
+        </div>
+
+        <div class="layout-2">
+          <div>
+            <h3 style="font-size:17px">Pedidos recientes</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Total</th></tr></thead>
+                <tbody id="dashPedidos"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:17px">Stock bajo</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Producto</th><th>Stock</th></tr></thead>
+                <tbody id="dashStock"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- Panel: Productos ---------- -->
+      <div class="admin-panel" data-panel="productos">
+        <div class="admin-topbar">
+          <div>
+            <span class="eyebrow">Inventario</span>
+            <h1>Productos e Inventario</h1>
+          </div>
+          <button class="btn btn-primary" id="newProductBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Nuevo producto
+          </button>
+        </div>
+
+        <div class="admin-toolbar">
+          <input class="input" id="prodSearch" placeholder="Buscar por nombre o marca…">
+          <select class="select" id="prodCatFilter"></select>
+          <span class="spacer"></span>
+          <span class="form-note" id="prodCount"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Producto</th><th>Categoría</th><th>Marca</th><th>Talla</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="prodTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ---------- Panel: Contenido ---------- -->
+      <div class="admin-panel" data-panel="contenido">
+        <div class="admin-topbar">
+          <div>
+            <span class="eyebrow">Comunidad</span>
+            <h1>Noticias, Drops y Videos</h1>
+            <span class="badge badge-warn">Próximamente · sin backend</span>
+          </div>
+          <button class="btn btn-primary" id="newPostBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Nueva publicación
+          </button>
+        </div>
+        <div class="admin-toolbar">
+          <div class="filter-group" id="postTypeFilters"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Título</th><th>Tipo</th><th>Fecha</th><th>Autor</th><th>Acciones</th></tr></thead>
+            <tbody id="postTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ---------- Panel: Moderación ---------- -->
+      <div class="admin-panel" data-panel="moderacion">
+        <div class="admin-topbar">
+          <div>
+            <span class="eyebrow">Moderación</span>
+            <h1>Spots & Galería de la comunidad</h1>
+            <span class="badge badge-warn">Próximamente · sin backend</span>
+          </div>
+          <div class="seg" id="modSeg">
+            <button data-mod="spots" class="is-active" type="button">Spots</button>
+            <button data-mod="galeria" type="button">Galería</button>
+          </div>
+        </div>
+        <div class="grid grid-3" id="modGrid"></div>
+      </div>
+
+      <!-- ---------- Panel: Pedidos ---------- -->
+      <div class="admin-panel" data-panel="pedidos">
+        <div class="admin-topbar">
+          <div>
+            <span class="eyebrow">Logística</span>
+            <h1>Control de Pedidos y Taller</h1>
+            <span class="badge badge-warn">Próximamente · sin backend</span>
+          </div>
+        </div>
+        <div class="admin-toolbar">
+          <div class="seg" id="pedidoSeg">
+            <button data-estado="Todos" class="is-active" type="button">Todos</button>
+            <button data-estado="Recibido" type="button">Recibido</button>
+            <button data-estado="En armado" type="button">En armado</button>
+            <button data-estado="Enviado" type="button">Enviado</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="form-note" id="pedidoCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Ciudad</th><th>Ítems</th><th>Taller</th><th>Total</th><th>Estado del envío</th></tr></thead>
+            <tbody id="pedidoTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ---------- Panel: Usuarios ---------- -->
+      <div class="admin-panel" data-panel="usuarios">
+        <div class="admin-topbar">
+          <div>
+            <span class="eyebrow">Cuentas</span>
+            <h1>Usuarios</h1>
+          </div>
+        </div>
+        <div class="admin-toolbar">
+          <input class="input" id="userSearch" placeholder="Buscar por nombre o email…">
+          <span class="spacer"></span>
+          <span class="form-note" id="userCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Usuario</th><th>Email</th><th>Rol</th><th>Acciones</th></tr></thead>
+            <tbody id="userTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===================== MODAL: Producto ===================== -->
+  <div class="modal" id="productModal" role="dialog" aria-modal="true">
+    <div class="modal__card" style="width:min(640px,100%)">
+      <button class="btn btn-ghost btn-icon modal__close" data-modal-close type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="modal__body">
+        <span class="eyebrow" id="productModalEyebrow">Nuevo producto</span>
+        <h3 id="productModalTitle">Agregar producto</h3>
+        <div class="form-msg" id="productMsg"></div>
+        <form id="productForm" novalidate>
+          <input type="hidden" id="pId">
+          <div class="field">
+            <label class="label" for="pNombre">Nombre</label>
+            <input class="input" id="pNombre" placeholder="Deck Monk 8.25&quot;" required>
+          </div>
+          <div class="grid grid-2" style="gap:0 12px">
+            <div class="field">
+              <label class="label" for="pCategoria">Categoría</label>
+              <select class="select" id="pCategoria"></select>
+            </div>
+            <div class="field">
+              <label class="label" for="pMarca">Marca</label>
+              <select class="select" id="pMarca"></select>
+            </div>
+          </div>
+          <div class="grid grid-3" style="gap:0 12px">
+            <div class="field">
+              <label class="label" for="pTalla">Talla / Medida</label>
+              <input class="input" id="pTalla" list="tallaList" placeholder='8.25"'>
+              <datalist id="tallaList"></datalist>
+            </div>
+            <div class="field">
+              <label class="label" for="pPrecio">Precio (COP)</label>
+              <input class="input" type="number" id="pPrecio" min="0" step="1000" placeholder="289000" required>
+            </div>
+            <div class="field">
+              <label class="label" for="pStock">Stock</label>
+              <input class="input" type="number" id="pStock" min="0" step="1" placeholder="10" required>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="pImagen">URL de imagen (opcional)</label>
+            <input class="input" id="pImagen" placeholder="https://…">
+          </div>
+          <div class="row" style="gap:10px;margin-top:8px">
+            <button class="btn btn-primary btn-block" type="submit" id="productSubmit">Guardar producto</button>
+            <button class="btn btn-ghost" type="button" data-modal-close>Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: Publicación ===================== -->
+  <div class="modal" id="postModal" role="dialog" aria-modal="true">
+    <div class="modal__card" style="width:min(640px,100%)">
+      <button class="btn btn-ghost btn-icon modal__close" data-modal-close type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="modal__body">
+        <span class="eyebrow" id="postModalEyebrow">Nueva publicación</span>
+        <h3 id="postModalTitle">Crear noticia / drop / video</h3>
+        <div class="form-msg" id="postMsg"></div>
+        <form id="postForm" novalidate>
+          <input type="hidden" id="tId">
+          <div class="grid grid-2" style="gap:0 12px">
+            <div class="field">
+              <label class="label" for="tTipo">Tipo</label>
+              <select class="select" id="tTipo"><option>Drop</option><option>Evento</option><option>VideoPart</option><option>Noticia</option></select>
+            </div>
+            <div class="field">
+              <label class="label" for="tAutor">Autor</label>
+              <input class="input" id="tAutor" placeholder="StreetDeck">
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="tTitulo">Título</label>
+            <input class="input" id="tTitulo" placeholder="Drop Monk Winter 26" required>
+          </div>
+          <div class="field">
+            <label class="label" for="tResumen">Resumen</label>
+            <textarea class="textarea" id="tResumen" required></textarea>
+          </div>
+          <div class="row" style="gap:10px;margin-top:8px">
+            <button class="btn btn-primary btn-block" type="submit" id="postSubmit">Guardar publicación</button>
+            <button class="btn btn-ghost" type="button" data-modal-close>Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

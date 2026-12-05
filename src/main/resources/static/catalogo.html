@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreetDeck · Portal Skater</title>
+  <meta name="description" content="Compra decks, ropa y hardware, arma tu setup en el customizador, descubre spots y conecta con la comunidad skater de Colombia.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Guardia de sesión: sin sesión iniciada -> index.html -->
+  <script>
+    (function () {
+      function user() {
+        try {
+          var raw = sessionStorage.getItem('streetdeck_user') || localStorage.getItem('streetdeck_user');
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+      if (!user()) { window.location.replace('index.html'); }
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ===================== INTRO ===================== -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__box">
+      <div class="intro__logo">STREETDECK</div>
+      <div class="intro__sub">Cargando el portal skater · Colombia</div>
+      <div class="intro__bar"><span></span></div>
+      <button class="btn btn-ghost btn-sm intro__skip" id="introSkip" type="button">Saltar intro →</button>
+    </div>
+  </div>
+
+  <!-- ===================== MARQUEE ===================== -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track" data-marquee></div>
+  </div>
+
+  <!-- ===================== NAV ===================== -->
+  <header class="nav">
+    <div class="wrap nav__inner">
+      <a class="brand" href="catalogo.html">
+        <span class="brand__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h18M6 17l-2-4h16l-2 4"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>
+        </span>
+        <span>StreetDeck<small>Skateshop · CO</small></span>
+      </a>
+
+      <nav class="nav__links" id="navLinks" aria-label="Navegación principal">
+        <a class="nav__link is-active" data-page-link="home" href="#home">Home</a>
+        <a class="nav__link" data-page-link="noticias" href="#noticias">Noticias</a>
+        <a class="nav__link" data-page-link="shop" href="#shop">Shop</a>
+        <a class="nav__link" data-page-link="customizador" href="#customizador">Customizador</a>
+        <a class="nav__link" data-page-link="spots" href="#spots">Spots</a>
+        <a class="nav__link" data-page-link="carrito" href="#carrito">Carrito</a>
+      </nav>
+
+      <div class="nav__spacer"></div>
+
+      <div class="nav__actions">
+        <span class="badge badge-accent only-desktop" id="navUser">Invitado</span>
+        <button class="btn btn-ghost btn-sm only-desktop" id="logoutBtn" type="button">Cerrar sesión</button>
+        <button class="btn btn-ghost btn-icon burger" id="burger" type="button" aria-label="Menú">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <button class="btn btn-outline btn-sm" data-cart-open type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2 12h12l1.6-8H6"/></svg>
+          Carrito
+          <span class="cart-btn__count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============================================================
+         PAGE · HOME
+         ============================================================ -->
+    <section class="section" data-page="home" id="home">
+      <div class="wrap hero">
+        <div class="hero__grid">
+          <div>
+            <span class="eyebrow reveal">Skateshop & cultura urbana</span>
+            <h1 class="hero__title reveal" data-delay="1">Rueda a tu manera con <em>StreetDeck</em></h1>
+            <p class="hero__lead reveal" data-delay="2">
+              Decks, ropa y hardware de las mejores marcas. Arma tu setup pieza por pieza,
+              descubre los spots urbanos de Colombia y únete a la comunidad skater.
+            </p>
+            <div class="hero__cta reveal" data-delay="3">
+              <a class="btn btn-primary" href="#shop" data-goto="shop">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2 12h12l1.6-8H6"/></svg>
+                Explorar Shop
+              </a>
+              <a class="btn btn-outline" href="#customizador" data-goto="customizador">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>
+                Armar mi Setup
+              </a>
+            </div>
+            <div class="hero__stats reveal" data-delay="4">
+              <div class="hero__stat"><b>+120</b><span>Referencias</span></div>
+              <div class="hero__stat"><b>6</b><span>Marcas top</span></div>
+              <div class="hero__stat"><b>32</b><span>Ciudades</span></div>
+              <div class="hero__stat"><b>2-5</b><span>Días envío</span></div>
+            </div>
+          </div>
+
+          <div class="hero__art reveal" data-delay="2">
+            <img src="" alt="" id="heroArtImg" onerror="this.style.display='none'">
+            <div class="art-float" id="heroDeck"></div>
+            <div class="hero__tag">
+              <span class="badge badge-accent">Nuevo Drop</span>
+              <span class="badge">Envío nacional</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap" style="margin-top:70px">
+        <div class="section-head reveal">
+          <span class="eyebrow">Lanzamientos</span>
+          <h2 class="title">Lo último que llegó al shop</h2>
+          <p>Referencias destacadas con stock confirmado por la tienda.</p>
+        </div>
+        <div class="grid grid-4" id="featuredGrid"></div>
+      </div>
+
+      <div class="wrap" style="margin-top:70px">
+        <div class="section-head reveal">
+          <span class="eyebrow">Comunidad</span>
+          <h2 class="title">Galería de sesiones</h2>
+          <p>Lo mejor de la comunidad skater rodando por Colombia.</p>
+        </div>
+        <div class="gallery-grid reveal" id="homeGallery"></div>
+      </div>
+
+      <!-- Asistente IA -->
+      <div class="wrap" style="margin-top:70px">
+        <div class="card reveal" style="display:flex;gap:26px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,rgba(34,197,94,.14),transparent)">
+          <div style="flex:1;min-width:260px">
+            <span class="eyebrow">Asistente IA</span>
+            <h3 style="margin:10px 0 6px">¿No sabes qué medida o pieza te sirve?</h3>
+            <p class="text-muted" style="margin:0">El Chatbot Skate te asesora sobre medidas según tu estatura y estilo, compatibilidad de piezas, recomendaciones y el estado de tus envíos.</p>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="document.getElementById('chatFab').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Abrir Chatbot Skate
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE · NOTICIAS
+         ============================================================ -->
+    <section class="section" data-page="noticias" id="noticias" hidden>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Noticias & Comunidad</span>
+          <h2 class="title">Feed de drops, eventos y videoparts</h2>
+          <p>Sigue lo que pasa en StreetDeck y en la escena skater colombiana. <span class="badge badge-warn">Próximamente · contenido de muestra</span></p>
+        </div>
+        <div class="filter-group" id="newsFilters" style="margin-bottom:26px"></div>
+        <div class="grid grid-3" id="newsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE · SHOP
+         ============================================================ -->
+    <section class="section" data-page="shop" id="shop" hidden>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Shop Streetwear & Hardware</span>
+          <h2 class="title">Catálogo StreetDeck</h2>
+          <p>Filtra por categoría, marca, talla/medida y precio. Consulta stock por referencia.</p>
+        </div>
+
+        <div class="shop-side">
+          <!-- Filtros -->
+          <aside class="filters" id="shopFilters">
+            <div class="filter-block">
+              <h4>Categoría</h4>
+              <div class="filter-list" id="filterCategoria"></div>
+            </div>
+            <div class="filter-block">
+              <h4>Marca</h4>
+              <div class="filter-list" id="filterMarca"></div>
+            </div>
+            <div class="filter-block">
+              <h4>Talla / Medida</h4>
+              <select class="select" id="filterTalla"></select>
+            </div>
+            <div class="filter-block">
+              <h4>Precio máximo</h4>
+              <div class="range-row">
+                <input type="range" id="priceRange" min="39000" max="400000" step="5000" value="400000">
+              </div>
+              <div class="row-between" style="font-size:12.5px;color:var(--muted)">
+                <span id="priceMin">$0</span><span id="priceValue" class="mono" style="color:var(--accent-2)">$0</span>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm btn-block" id="clearFilters" type="button">Limpiar filtros</button>
+          </aside>
+
+          <!-- Resultados -->
+          <div>
+            <div class="shop-result-head">
+              <span class="shop-count" id="shopCount">Cargando…</span>
+              <select class="select" id="sortSelect" style="max-width:220px">
+                <option value="relevancia">Ordenar: relevancia</option>
+                <option value="precio-asc">Precio: menor a mayor</option>
+                <option value="precio-desc">Precio: mayor a menor</option>
+                <option value="stock">Mayor stock</option>
+              </select>
+            </div>
+            <div class="grid grid-3" id="shopGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE · CUSTOMIZADOR
+         ============================================================ -->
+    <section class="section" data-page="customizador" id="customizador" hidden>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Customizador Visual</span>
+          <h2 class="title">Arma tu setup pieza por pieza</h2>
+          <p>Selecciona cada capa, ve la vista previa en vivo y añade el setup completo al carrito.</p>
+        </div>
+
+        <div class="customizer">
+          <!-- Escenario de vista previa -->
+          <div class="builder-stage reveal">
+            <div class="builder-stage__bg"></div>
+            <div class="board-hud tl">Capas armadas<b id="hudLayers">0/5</b></div>
+            <div class="board-hud tr">Paso actual<b id="hudStep">Tabla</b></div>
+            <div class="board-hud bl">Ancho<b id="hudWidth">—</b></div>
+            <div class="board-hud br">Compatible<b id="hudCompat">—</b></div>
+            <div class="board-wrap" id="boardWrap">
+              <div class="board-3d" id="board3d"></div>
+            </div>
+            <div class="builder-summary">
+              <div>Piezas <b id="sumPieces">0</b></div>
+              <div>Stock ok <b id="sumStock">—</b></div>
+              <div>Total <b id="sumTotal" class="mono">$0</b></div>
+            </div>
+          </div>
+
+          <!-- Pasos -->
+          <div class="reveal" data-delay="1">
+            <div class="steps-nav" id="stepsNav"></div>
+            <div id="stepPanels"></div>
+            <div class="builder-total">
+              <div>
+                <div class="eyebrow">Total del setup</div>
+                <b id="builderTotal" class="mono">$0</b>
+              </div>
+              <button class="btn btn-primary" id="addSetupBtn" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Agregar Setup al Carrito
+              </button>
+            </div>
+            <p class="form-note" style="margin-top:12px">Selecciona las 5 capas para habilitar el botón. Vuelve a cualquier paso con las pestañas de arriba.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE · SPOTS
+         ============================================================ -->
+    <section class="section" data-page="spots" id="spots" hidden>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Spots Urbanos</span>
+          <h2 class="title">Skateparks y spots por ciudad</h2>
+          <p>Directorio de spots aprobados. Puedes proponer un nuevo lugar: pasa por aprobación del administrador. <span class="badge badge-warn">Próximamente · sin backend</span></p>
+        </div>
+
+        <div class="filter-group" id="spotFilters" style="margin-bottom:24px"></div>
+
+        <div class="grid grid-3" id="spotsGrid"></div>
+
+        <div class="section-head reveal" style="margin-top:70px">
+          <span class="eyebrow">Galería</span>
+          <h2 class="title">Fotos de la comunidad</h2>
+        </div>
+        <div class="gallery-grid reveal" id="communityGallery"></div>
+
+        <!-- Proponer spot -->
+        <div class="card reveal" style="margin-top:60px">
+          <div class="grid grid-2" style="align-items:start;gap:34px">
+            <div>
+              <span class="eyebrow">Aporta a la comunidad</span>
+              <h3 style="margin:10px 0 8px">Propón un nuevo spot</h3>
+              <p class="text-muted">Comparte el lugar, la ciudad y por qué vale la pena rodar ahí. Nuestro equipo lo revisa y, si cumple las condiciones, lo publica en el directorio.</p>
+              <span class="badge badge-warn">Pasa por aprobación del administrador</span>
+            </div>
+            <form id="formSpot" novalidate>
+              <div class="form-msg" id="spotMsg"></div>
+              <div class="field">
+                <label class="label" for="spotNombre">Nombre del spot</label>
+                <input class="input" id="spotNombre" placeholder="Ej: Skatepark La Loma" required>
+              </div>
+              <div class="grid grid-2" style="gap:0 12px">
+                <div class="field">
+                  <label class="label" for="spotCiudad">Ciudad</label>
+                  <input class="input" id="spotCiudad" placeholder="Bogotá" required>
+                </div>
+                <div class="field">
+                  <label class="label" for="spotTipo">Tipo</label>
+                  <select class="select" id="spotTipo">
+                    <option>Skatepark</option><option>Street</option><option>Rampa</option><option>Bowl</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="spotDesc">Descripción</label>
+                <textarea class="textarea" id="spotDesc" placeholder="Describe el spot, obstáculos y nivel recomendado…" required></textarea>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Enviar propuesta</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE · CARRITO Y TALLER
+         ============================================================ -->
+    <section class="section" data-page="carrito" id="carrito" hidden>
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Carrito & Taller</span>
+          <h2 class="title">Confirma tu pedido</h2>
+          <p>Revisa productos y setups, elige el armado en taller o en piezas sueltas y completa el envío nacional.</p>
+        </div>
+
+        <div class="layout-cart" id="cartPageLayout">
+          <!-- Items -->
+          <div class="card">
+            <div class="row-between" style="margin-bottom:14px">
+              <h3 style="margin:0;font-size:19px">Tu selección</h3>
+              <button class="link-x" id="clearCartBtn" type="button">Vaciar carrito</button>
+            </div>
+            <div id="cartPageItems"></div>
+          </div>
+
+          <!-- Resumen + envío -->
+          <div class="stack">
+            <div class="card">
+              <h3 style="font-size:17px;margin-bottom:16px">Armado</h3>
+              <div class="stack" id="armadoOptions">
+                <label class="check" style="align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px;display:flex">
+                  <input type="radio" name="armado" value="armado" checked>
+                  <span><b style="display:block">Armada en taller</b><span class="text-muted" style="font-size:12.5px">+ $25.000 · la montamos y calibramos</span></span>
+                </label>
+                <label class="check" style="align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px;display:flex">
+                  <input type="radio" name="armado" value="piezas">
+                  <span><b style="display:block">En piezas sueltas</b><span class="text-muted" style="font-size:12.5px">Sin costo · la armas tú</span></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:17px;margin-bottom:14px">Resumen</h3>
+              <div class="cart-total-row"><span>Subtotal</span><span id="pageSubtotal" class="mono">$0</span></div>
+              <div class="cart-total-row"><span>Armado en taller</span><span id="pageTaller" class="mono">$0</span></div>
+              <div class="cart-total-row"><span>Envío nacional</span><span id="pageEnvio" class="mono">—</span></div>
+              <div class="cart-total-row grand" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+                <span>Total</span><b id="pageTotal">$0</b>
+              </div>
+            </div>
+
+            <form class="card" id="shippingForm" novalidate="">
+              <h3 style="font-size:17px;margin-bottom:14px">Datos de envío</h3>
+              <div class="form-msg" id="shippingMsg"></div>
+              <div class="field">
+                <label class="label" for="envNombre">Nombre completo</label>
+                <input class="input" id="envNombre" required>
+              </div>
+              <div class="grid grid-2" style="gap:0 12px">
+                <div class="field">
+                  <label class="label" for="envCiudad">Ciudad</label>
+                  <input class="input" id="envCiudad" placeholder="Bogotá" required>
+                </div>
+                <div class="field">
+                  <label class="label" for="envTel">Teléfono</label>
+                  <input class="input" id="envTel" placeholder="300 000 0000" required>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="envDir">Dirección</label>
+                <input class="input" id="envDir" placeholder="Calle 00 #00-00, barrio" required>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit" id="checkoutBtn">Confirmar pedido</button>
+              <p class="form-note center" style="margin-top:12px">Pago contra entrega / transferencia. Te contactamos para coordinar.</p>
+            </form>
+          </div>
+        </div>
+
+        <!-- Confirmación -->
+        <div class="card hidden" id="orderConfirm" style="margin-top:26px;text-align:center;background:linear-gradient(135deg,rgba(34,197,94,.16),transparent)">
+          <div class="chat-avatar" style="width:56px;height:56px;margin:0 auto 16px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="width:30px;height:30px"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h3>¡Pedido confirmado!</h3>
+          <p class="text-muted" id="orderConfirmText" style="max-width:520px;margin-inline:auto"></p>
+          <button class="btn btn-outline" type="button" data-cart-open>Ver carrito</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="index.html" style="margin-bottom:14px">
+            <span class="brand__mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h18M6 17l-2-4h16l-2 4"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>
+            </span>
+            <span>StreetDeck<small>Skateshop · CO</small></span>
+          </a>
+          <p class="text-muted" style="font-size:13.5px;max-width:300px">Skateshop y cultura urbana. Decks, ropa, hardware, customizador de setups y comunidad skater en Colombia.</p>
+        </div>
+        <div><h5>Tienda</h5><a href="#shop" data-goto="shop">Shop</a><a href="#customizador" data-goto="customizador">Customizador</a><a href="#shop" data-goto="shop">Marcas</a></div>
+        <div><h5>Comunidad</h5><a href="#noticias" data-goto="noticias">Noticias</a><a href="#spots" data-goto="spots">Spots</a><a href="#spots" data-goto="spots">Galería</a></div>
+        <div><h5>Cuenta</h5><a href="index.html">Iniciar sesión</a><a href="#carrito" data-goto="carrito">Carrito</a><a href="admin.html">Panel admin</a></div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 StreetDeck · Hecho en Colombia 🇨🇴</span>
+        <span>Envíos nacionales · Armado en taller · Pago contra entrega</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== DRAWER CARRITO ===================== -->
+  <div class="drawer-scrim" id="cartScrim"></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Carrito de compras">
+    <div class="drawer__head">
+      <div>
+        <div class="drawer__title">Tu carrito</div>
+        <div class="form-note" id="drawerCount">0 artículos</div>
+      </div>
+      <button class="btn btn-ghost btn-icon" data-cart-close type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer__body" id="cartDrawerBody"></div>
+    <div class="drawer__foot">
+      <div class="cart-total-row"><span>Subtotal</span><span id="drawerSubtotal" class="mono">$0</span></div>
+      <div class="cart-total-row"><span>Envío nacional</span><span class="mono">Se calcula al confirmar</span></div>
+      <div class="row" style="gap:10px;margin-top:14px">
+        <button class="btn btn-ghost btn-block" data-cart-close type="button">Seguir comprando</button>
+        <button class="btn btn-primary btn-block" type="button" id="drawerCheckout">Ir a pagar</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== QUICK VIEW MODAL ===================== -->
+  <div class="modal" id="quickView" role="dialog" aria-modal="true">
+    <div class="modal__card">
+      <button class="btn btn-ghost btn-icon modal__close" id="qvClose" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div id="qvContent"></div>
+    </div>
+  </div>
+
+  <!-- ===================== CHATBOT SKATE ===================== -->
+  <button class="chat-fab" id="chatFab" type="button" aria-label="Abrir Chatbot Skate">
+    <span class="chat-fab__dot"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Chatbot Skate">
+    <div class="chat-panel__head">
+      <div class="chat-avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l2 5 5 .8-3.6 3.5.9 5.2L12 14l-4.3 2.5.9-5.2L5 7.8 10 7z"/></svg>
+      </div>
+      <div style="flex:1">
+        <div class="chat-panel__title">Chatbot Skate</div>
+        <div class="chat-panel__status">En línea · asesoría de medidas y piezas</div>
+      </div>
+      <button class="btn btn-ghost btn-icon" id="chatClose" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="chat-panel__body" id="chatBody">
+      <div class="bubble bot">¡Qué más, skater! 🛹 Soy el asistente de StreetDeck. Pregúntame por <b>medidas</b>, <b>compatibilidad de piezas</b>, <b>recomendaciones</b> o <b>estado de envíos</b>.</div>
+    </div>
+    <div class="chat-quick">
+      <button type="button" data-q="¿Qué tabla me sirve si mido 172?">Medidas</button>
+      <button type="button" data-q="¿Son compatibles ejes 147 y tabla 8.25?">Compatibilidad</button>
+      <button type="button" data-q="Recomiéndame un setup para principiante">Setup recomendado</button>
+      <button type="button" data-q="¿Cuánto tarda el envío y el armado en taller?">Envíos</button>
+    </div>
+    <div class="chat-input-row">
+      <input class="input" id="chatInput" placeholder="Escribe tu pregunta…" autocomplete="off">
+      <button class="chat-send" id="chatSend" type="button" aria-label="Enviar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/catalogo.js"></script>
+  <script src="js/customizer.js"></script>
+  <script src="js/spots.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>

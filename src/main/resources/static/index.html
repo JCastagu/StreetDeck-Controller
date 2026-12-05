@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreetDeck · Skateshop & Cultura Urbana</title>
+  <meta name="description" content="StreetDeck — Skateshop y cultura urbana en Colombia. Decks, ropa, hardware, customizador de setups, spots y comunidad skater.">
+
+  <!-- Google Fonts: Space Grotesk (display) + Inter (texto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===================== INTRO ANIMADA ===================== -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__box">
+      <div class="intro__logo">STREETDECK</div>
+      <div class="intro__sub">Skateshop &amp; Cultura Urbana · Colombia</div>
+      <div class="intro__bar"><span></span></div>
+      <button class="btn btn-ghost btn-sm intro__skip" id="introSkip" type="button">Saltar intro →</button>
+    </div>
+  </div>
+
+  <!-- ===================== CINTA DE ANUNCIOS ===================== -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track" data-marquee></div>
+  </div>
+
+  <!-- ===================== ACCESO / AUTH ===================== -->
+  <main class="auth-page">
+    <!-- Columna editorial -->
+    <aside class="auth-aside">
+      <div class="auth-aside__halo"></div>
+
+      <a class="brand" href="index.html">
+        <span class="brand__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h18M6 17l-2-4h16l-2 4"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>
+        </span>
+        <span>StreetDeck<small>Since 2026 · CO</small></span>
+      </a>
+
+      <div>
+        <span class="eyebrow">Skate is a lifestyle</span>
+        <h2>Todo el street, en una sola tienda.</h2>
+        <ol style="margin-top:26px">
+          <li><div><b>Compra tu setup</b><p>Decks, ropa, hardware y calzado de las mejores marcas.</p></div></li>
+          <li><div><b>Customiza a tu medida</b><p>Armador visual paso a paso con vista previa en vivo.</p></div></li>
+          <li><div><b>Únete a la comunidad</b><p>Noticias, drops, spots urbanos y galería de sesiones.</p></div></li>
+        </ol>
+      </div>
+
+      <p class="form-note" style="position:relative">Envíos a toda Colombia · Servicio de armado en taller</p>
+    </aside>
+
+    <!-- Columna de formularios -->
+    <section class="auth-main">
+      <div class="auth-card">
+
+        <div class="only-mobile" style="margin-bottom:22px">
+          <a class="brand" href="index.html">
+            <span class="brand__mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h18M6 17l-2-4h16l-2 4"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>
+            </span>
+            <span>StreetDeck<small>Skateshop · CO</small></span>
+          </a>
+        </div>
+
+        <h1 style="font-size:27px;margin-bottom:6px">Bienvenido, skater</h1>
+        <p class="text-muted" style="margin-bottom:24px">Ingresa a tu cuenta o crea una para empezar a rodar.</p>
+
+        <!-- Pestañas -->
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab is-active" data-auth-tab="login" role="tab" type="button">Iniciar Sesión</button>
+          <button class="auth-tab" data-auth-tab="register" role="tab" type="button">Registrarse</button>
+        </div>
+
+        <!-- -------- Panel: Login -------- -->
+        <div class="auth-panel is-active" id="panelLogin">
+          <div class="form-msg" id="loginMsg"></div>
+          <form id="formLogin" novalidate>
+            <div class="field">
+              <label class="label" for="loginEmail">Correo electrónico</label>
+              <input class="input" type="email" id="loginEmail" name="email" placeholder="tu@correo.com" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label class="label" for="loginPass">Contraseña</label>
+              <input class="input" type="password" id="loginPass" name="contrasena" placeholder="••••••••" autocomplete="current-password" required>
+            </div>
+            <label class="check" style="margin-bottom:18px">
+              <input type="checkbox" id="rememberMe" checked> Mantener sesión iniciada
+            </label>
+            <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Entrar a StreetDeck</button>
+          </form>
+        </div>
+
+        <!-- -------- Panel: Registro -------- -->
+        <div class="auth-panel" id="panelRegister">
+          <div class="form-msg" id="registerMsg"></div>
+          <form id="formRegister" novalidate>
+            <div class="field">
+              <label class="label">Tipo de cuenta</label>
+              <div class="role-picker" id="rolePicker">
+                <button class="role-opt is-active" type="button" data-role="cliente">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+                  <b>Cliente / Skater</b><span>Comprar y personalizar</span>
+                </button>
+                <button class="role-opt" type="button" data-role="admin">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 6 6 .9-4.5 4.3 1.1 6.3L12 17l-5.6 2.5L7.5 13 3 8.9 9 8z"/></svg>
+                  <b>Administrador</b><span>Gestionar la tienda</span>
+                </button>
+              </div>
+              <input type="hidden" id="regRol" value="cliente">
+            </div>
+            <div class="grid grid-2" style="gap:0 12px">
+              <div class="field">
+                <label class="label" for="regNombres">Nombres</label>
+                <input class="input" type="text" id="regNombres" name="nombres" placeholder="Juan" required>
+              </div>
+              <div class="field">
+                <label class="label" for="regApellidos">Apellidos</label>
+                <input class="input" type="text" id="regApellidos" name="apellidos" placeholder="Pérez" required>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="regEmail">Correo electrónico</label>
+              <input class="input" type="email" id="regEmail" name="email" placeholder="tu@correo.com" required>
+            </div>
+            <div class="field">
+              <label class="label" for="regPass">Contraseña</label>
+              <input class="input" type="password" id="regPass" name="contrasena" placeholder="Mínimo 6 caracteres" required>
+              <span class="form-note">Mínimo 6 caracteres.</span>
+            </div>
+            <label class="check" style="margin-bottom:18px">
+              <input type="checkbox" id="regTerms" checked> Acepto términos y política de datos.
+            </label>
+            <button class="btn btn-primary btn-block" type="submit" id="registerBtn">Crear mi cuenta</button>
+          </form>
+        </div>
+
+        <p class="form-note center" style="margin-top:26px">© 2026 StreetDeck · Hecho en Colombia 🇨🇴</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast + scripts -->
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 StreetDeck - Libreta de pruebas
 
+http://localhost:8080/
+
 Ejecutar el proyecto
 
 ./mvnw spring-boot:run
@@ -11,6 +13,8 @@ $env:SERVER_PORT="8081"
 mvn spring-boot:
 
 $
+
+Credenciales admin:`admin@streetdeck.co` /`123456` .
 
 Swagger
 

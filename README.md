@@ -1,61 +1,136 @@
-Se ejecuta el Spring Boot de esta manera:
-./mvnw spring-boot:run
-o mvn spring-boot:run
+StreetDeck - Libreta de pruebas
 
-si no abre usar:
-$env:SERVER_PORT="8081"
+Ejecutar el proyecto
+
+./mvnw spring-boot:run
+o
 mvn spring-boot:run
+
+Si no abre por puerto:
+$env:SERVER_PORT="8081"
+mvn spring-boot:
+
 $
 
-Abrir Swagger en el navegador:
+Swagger
+
 http://localhost:8080/swagger-ui.html
 
-Petición 1: Filtrar por categoría (GET)
-Método: Selecciona GET en el menú desplegable.
+Registro y Login
+
+Registrar usuario
+
+Metodo: POST
+
+URL: http://localhost:8080/api/auth/register
+
+Headers: Content-Type: application/json
+
+Body:
+{
+"nombres": "Juan",
+"apellidos": "Perez",
+"email": "juan@streetdeck.com",
+"contrasena": "123",
+"rol": "cliente"
+}
+
+Iniciar sesion
+
+Metodo: POST
+
+URL: http://localhost:8080/api/auth/login
+
+Headers: Content-Type: application/json
+
+Body:
+
+
+Productos
+
+1. Filtrar por categoria
+
+Metodo: GET
+
 URL: http://localhost:8080/api/productos?categoria=tablas
-Headers: No requiere ninguno.
-Body: Ninguno (No Body).
-Qué hace: Prueba el @RequestParam recibiendo la categoría para filtrar el catálogo de StreetDeck.
 
-Petición 2: Buscar producto por ID con Autenticación (GET)
-Método: Selecciona GET en el menú desplegable.
+Headers: Ninguno
+
+Body: Ninguno
+
+Hace: Filtra productos por categoria con @RequestParam.
+
+2. Buscar producto por ID
+
+Metodo: GET
+
 URL: http://localhost:8080/api/productos/1
-Headers:
-Name: Authorization    Value: token_streetdeck_123
 
-Body: Ninguno (No Body).
-Qué hace: Prueba el @PathVariable (el número 1 en la ruta) y el @RequestHeader para validar la seguridad.
+Headers: Authorization: token_streetdeck_123
 
-Petición 3: Crear un producto con rol de administrador (POST)
-Método: Selecciona POST en el menú desplegable.
+Body: Ninguno
+
+Hace: Busca el producto 1 con @PathVariable y valida header.
+
+3. Crear producto
+
+Metodo: POST
+
 URL: http://localhost:8080/api/productos
 
 Headers:
-Name: X-User-Role    Value: admin
-Body: Selecciona la pestaña Body y cámbiala a formato JSON (application/json):
+
+Content-Type: application/json
+
+X-User-Role: admin
+
+Body:
 {
 "nombre": "Ruedas Uretano 52mm",
 "precio": 95000,
 "stock": 20,
 "categoria": "ruedas"
 }
-Qué hace: Prueba el @RequestBody y @RequestHeader para registrar un nuevo producto en la tienda validando el rol.
 
-Petición 4: Actualizar un producto existente (PUT)
-Método: Selecciona PUT en el menú desplegable.
+Hace: Crea un producto con @RequestBody y revisa el rol.
+
+4. Actualizar producto
+
+Metodo: PUT
+
 URL: http://localhost:8080/api/productos/1
-Headers: No requiere ninguno.
-Body: Selecciona la pestaña Body y cámbiala a formato JSON (application/json):
+
+Headers: Content-Type: application/json
+
+Body:
 {
 "nombre": "Tabla Screaming Hand 8.25 - Editada",
 "precio": 235000,
 "stock": 15
 }
-Qué hace: Prueba el @PutMapping, @PathVariable y @RequestBody para simular la actualización de datos o precio en el inventario.
 
-Petición 5: Eliminar un producto por ID (DELETE)
-Método: Selecciona DELETE en el menú desplegable.
+Hace: Actualiza el producto 1 con @PutMapping, @PathVariable y @RequestBody.
+
+5. Eliminar producto
+
+Metodo: DELETE
+
 URL: http://localhost:8080/api/productos/1
-Headers: No requiere ninguno.
-Body: Ninguno (No Body).
-Qué hace: Prueba el @DeleteMapping y @PathVariable para dar de baja un producto del catálogo mediante su ID.
+
+Headers: Ninguno
+
+Body: Ninguno
+
+Hace: Elimina el producto 1 con @DeleteMapping y @PathVariable.
+
+Usuarios
+
+GET http://localhost:8080/api/usuarios
+
+GET http://localhost:8080/api/usuarios/1
+
+PUT http://localhost:8080/api/usuarios/1
+
+PATCH http://localhost:8080/api/usuarios/1
+
+DELETE http://localhost:8080/api/usuarios/1

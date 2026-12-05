@@ -4,11 +4,11 @@ import com.example.demo.entity.Producto;
 import com.example.demo.exception.InvalidProductoDataException;
 import com.example.demo.repository.ProductoRepository;
 import com.example.demo.validator.ProductoValidator;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProductoService {
@@ -19,40 +19,53 @@ public class ProductoService {
         this.productoRepository = productoRepository;
     }
 
-    // Obtener todos los productos o filtrarlos por categoria, marca o talla
-    public List<Producto> getProductos(String categoria, String marca, String talla) throws SQLException {
-        if (categoria != null && !categoria.trim().isEmpty()) {
-            return productoRepository.findByCategoria(categoria);
-        }
-        if (marca != null && !marca.trim().isEmpty()) {
-            return productoRepository.findByMarca(marca);
-        }
-        if (talla != null && !talla.trim().isEmpty()) {
-            return productoRepository.findByTalla(talla);
+    @Transactional(readOnly = true)
+    public List<Producto> getProductos(String categoria, String marca, String talla) {
+        if ((categoria != null && !categoria.trim().isEmpty()) ||
+            (marca != null && !marca.trim().isEmpty()) ||
+            (talla != null && !talla.trim().isEmpty())) {
+            return productoRepository.findByFiltros(
+                    categoria != null && !categoria.trim().isEmpty() ? categoria : null,
+                    marca != null && !marca.trim().isEmpty() ? marca : null,
+                    talla != null && !talla.trim().isEmpty() ? talla : null
+            );
         }
         return productoRepository.findAll();
     }
 
-    public Producto getProductoById(Long id) throws SQLException {
+    @Transactional(readOnly = true)
+    public Optional<Producto> getProductoById(Integer id) {
         return productoRepository.findById(id);
     }
 
-    public Producto createProducto(Producto producto) throws SQLException, InvalidProductoDataException {
+    @Transactional
+    public Producto createProducto(Producto producto) throws InvalidProductoDataException {
         if (!validar(producto)) {
             throw new InvalidProductoDataException("Datos de producto invalidos");
         }
         return productoRepository.save(producto);
     }
 
-    public boolean updateProducto(Long id, Producto producto) throws SQLException, InvalidProductoDataException {
+    @Transactional
+    public boolean updateProducto(Integer id, Producto producto) throws InvalidProductoDataException {
+        if (!productoRepository.existsById(id)) {
+            return false;
+        }
         if (!validar(producto)) {
             throw new InvalidProductoDataException("Datos de producto invalidos");
         }
-        return productoRepository.update(id, producto);
+        producto.setId(id);
+        productoRepository.save(producto);
+        return true;
     }
 
-    public boolean deleteProducto(Long id) throws SQLException {
-        return productoRepository.deleteById(id);
+    @Transactional
+    public boolean deleteProducto(Integer id) {
+        if (!productoRepository.existsById(id)) {
+            return false;
+        }
+        productoRepository.deleteById(id);
+        return true;
     }
 
     private boolean validar(Producto producto) {

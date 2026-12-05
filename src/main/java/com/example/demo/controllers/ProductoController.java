@@ -6,35 +6,32 @@ import com.example.demo.service.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.sql.SQLException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping("/api/productos")
-@Tag(name = "Productos", description = "API para la gestion y consulta de productos de StreetDeck")
+@Tag(name = "Productos", description = "CRUD de productos de StreetDeck")
 public class ProductoController {
 
     private final ProductoService productoService;
 
-    @Autowired
     public ProductoController(ProductoService productoService) {
         this.productoService = productoService;
     }
 
-    @Operation(summary = "Obtener productos", description = "Devuelve todos los productos o los filtra por categoria, marca o talla.")
+    @Operation(summary = "Listar productos con filtros opcionales")
     @GetMapping
-    public Map<String, Object> listarProductos(
-            @RequestParam(value = "categoria", required = false)
-            @Parameter(description = "Categoria de skate") String categoria,
-            @RequestParam(value = "marca", required = false)
-            @Parameter(description = "Marca del producto") String marca,
-            @RequestParam(value = "talla", required = false)
-            @Parameter(description = "Talla o medida en pulgadas") String talla) throws SQLException {
+    public ResponseEntity<Map<String, Object>> listarProductos(
+            @RequestParam(required = false) @Parameter(description = "Categoria de skate") String categoria,
+            @RequestParam(required = false) @Parameter(description = "Marca del producto") String marca,
+            @RequestParam(required = false) @Parameter(description = "Talla en pulgadas") String talla) {
         List<Producto> productos = productoService.getProductos(categoria, marca, talla);
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("mensaje", "Catalogo de StreetDeck obtenido correctamente");
@@ -42,56 +39,59 @@ public class ProductoController {
         respuesta.put("marcaFiltro", marca);
         respuesta.put("tallaFiltro", talla);
         respuesta.put("productos", productos);
-        return respuesta;
+        return ResponseEntity.ok(respuesta);
     }
 
-    @Operation(summary = "Buscar producto por ID", description = "Busca un producto por su identificador.")
+    @Operation(summary = "Obtener producto por ID")
     @GetMapping("/{id}")
-    public Map<String, Object> obtenerProductoPorId(
-            @PathVariable("id") @Parameter(description = "ID del producto", required = true) Long id,
-            @RequestHeader(value = "Authorization", required = false) @Parameter(description = "Token") String token) throws SQLException {
-        Producto producto = productoService.getProductoById(id);
+    public ResponseEntity<Map<String, Object>> obtenerProductoPorId(
+            @PathVariable @Parameter(description = "ID del producto") Integer id) {
+        var optionalProducto = productoService.getProductoById(id);
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("idProducto", id);
-        respuesta.put("producto", producto);
-        respuesta.put("mensaje", producto != null ? "Producto encontrado" : "Producto no encontrado");
-        respuesta.put("tokenRecibido", token);
-        return respuesta;
+        if (optionalProducto.isPresent()) {
+            respuesta.put("producto", optionalProducto.get());
+            respuesta.put("mensaje", "Producto encontrado");
+        } else {
+            respuesta.put("producto", null);
+            respuesta.put("mensaje", "Producto no encontrado");
+        }
+        return ResponseEntity.ok(respuesta);
     }
 
-    @Operation(summary = "Registrar nuevo producto", description = "Crea un producto en la base de datos.")
+    @Operation(summary = "Crear nuevo producto")
     @PostMapping
-    public Map<String, Object> crearProducto(
-            @RequestBody @Parameter(description = "Datos del producto", required = true) Producto producto,
-            @RequestHeader(value = "X-User-Role", required = false) @Parameter(description = "Rol del usuario") String rol) throws SQLException, InvalidProductoDataException {
+    public ResponseEntity<Map<String, Object>> crearProducto(
+            @Valid @RequestBody @Parameter(description = "Datos del producto") Producto producto) throws InvalidProductoDataException {
         Producto nuevo = productoService.createProducto(producto);
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("mensaje", "Producto agregado con exito a StreetDeck");
         respuesta.put("datosProducto", nuevo);
-        respuesta.put("rolUsuario", rol);
-        return respuesta;
+        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 
-    @Operation(summary = "Actualizar producto", description = "Actualiza los datos de un producto existente.")
+    @Operation(summary = "Actualizar producto")
     @PutMapping("/{id}")
-    public Map<String, Object> actualizarProducto(
-            @PathVariable("id") @Parameter(description = "ID del producto", required = true) Long id,
-            @RequestBody @Parameter(description = "Datos nuevos del producto", required = true) Producto producto) throws SQLException, InvalidProductoDataException {
+    public ResponseEntity<Map<String, Object>> actualizarProducto(
+            @PathVariable @Parameter(description = "ID del producto") Integer id,
+            @Valid @RequestBody @Parameter(description = "Datos nuevos del producto") Producto producto) throws InvalidProductoDataException {
         boolean actualizado = productoService.updateProducto(id, producto);
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("mensaje", actualizado ? "Producto actualizado correctamente" : "Producto no encontrado");
         respuesta.put("idActualizado", id);
-        return respuesta;
+        HttpStatus status = actualizado ? HttpStatus.OK : HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status).body(respuesta);
     }
 
-    @Operation(summary = "Eliminar producto", description = "Elimina un producto por su ID.")
+    @Operation(summary = "Eliminar producto")
     @DeleteMapping("/{id}")
-    public Map<String, Object> eliminarProducto(
-            @PathVariable("id") @Parameter(description = "ID del producto", required = true) Long id) throws SQLException {
+    public ResponseEntity<Map<String, Object>> eliminarProducto(
+            @PathVariable @Parameter(description = "ID del producto") Integer id) {
         boolean eliminado = productoService.deleteProducto(id);
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("mensaje", eliminado ? "Producto eliminado correctamente de StreetDeck" : "Producto no encontrado");
         respuesta.put("idEliminado", id);
-        return respuesta;
+        HttpStatus status = eliminado ? HttpStatus.OK : HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status).body(respuesta);
     }
 }
